@@ -1,0 +1,87 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Sales by Region</div>
+            <div class="card-body">
+                <div id="sales-by-region"></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Sales by Category</div>
+            <div class="card-body">
+                <div id="sales-by-category"></div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">Monthly Sales Trend</div>
+            <div class="card-body">
+                <div id="monthly-trend"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Sales by Region
+        fetch('/api/analytics/sales-by-region')
+            .then(response => response.json())
+            .then(data => {
+                const regions = data.map(item => item.region);
+                const sales = data.map(item => item.total_sales);
+                
+                const trace = {
+                    x: regions,
+                    y: sales,
+                    type: 'bar',
+                    marker: {color: 'rgb(55, 83, 109)'}
+                };
+                
+                Plotly.newPlot('sales-by-region', [trace], {title: 'Total Sales by Region'});
+            });
+
+        // Sales by Category
+        fetch('/api/analytics/sales-by-category')
+            .then(response => response.json())
+            .then(data => {
+                const categories = data.map(item => item.category);
+                const sales = data.map(item => item.total_sales);
+                
+                const trace = {
+                    labels: categories,
+                    values: sales,
+                    type: 'pie'
+                };
+                
+                Plotly.newPlot('sales-by-category', [trace], {title: 'Sales Distribution by Category'});
+            });
+
+        // Monthly Trend
+        fetch('/api/analytics/monthly-trend')
+            .then(response => response.json())
+            .then(data => {
+                const months = data.map(item => item.month);
+                const sales = data.map(item => item.total_sales);
+                
+                const trace = {
+                    x: months,
+                    y: sales,
+                    type: 'scatter',
+                    mode: 'lines+markers',
+                    line: {shape: 'spline'}
+                };
+                
+                Plotly.newPlot('monthly-trend', [trace], {title: 'Monthly Sales Revenue'});
+            });
+    });
+</script>
+{% endblock %}

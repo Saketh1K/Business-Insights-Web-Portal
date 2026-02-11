@@ -1,0 +1,7 @@
+Flask==3.0.0
+mysql-connector-python==8.2.0
+plotly==5.18.0
+pandas==2.1.4
+gunicorn==21.2.0
+python-dotenv==1.0.0
+faker==22.0.0  # For generating mock data
